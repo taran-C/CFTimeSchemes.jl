@@ -42,6 +42,7 @@ Projects a state onto a certain space. It is called on each tendency in explicit
 This function is not implemented. It is meant to be implemented by the user for user-defined type `Model`.
 """
 function projection! end
+projection!(state,scratch,model) = state, scratch
 
 """
     k = model_dstate(model, state, time)
