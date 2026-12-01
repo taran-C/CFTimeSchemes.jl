@@ -15,17 +15,26 @@ end
 function advance!(future, (; model)::RungeKutta4, u0, t0, dt, (; scratch, k0, k1, k2, k3))
     # we ignore the second value (scratch) returned by tendencies!
     k0, _ = tendencies!(k0, scratch, model, u0, t0)
+    projection!(k0, scratch, model)
+    
     # u1 = u0 + dt/2*k0
     u1 = update!(future, model, u0, dt / 2, k0)
     k1, _ = tendencies!(k1, scratch, model, u1, t0 + dt / 2)
+    projection!(k1, scratch, model)
+
     # u2 = u1 - dt/2*k0 + dt/2*k1 == u0 + dt/2*k1
     u2 = update!(future, model, u1, -dt / 2, k0, dt / 2, k1)
     k2, _ = tendencies!(k2, scratch, model, u2, t0 + dt / 2)
+    projection!(k2, scratch, model)
+
     # u3 = u2 - dt/2*k1 + dt*k2 == u0 + dt*k2
     u3 = update!(future, model, u2, -dt / 2, k1, dt, k2)
     k3, _ = tendencies!(k3, scratch, model, u3, t0 + dt)
+
     # u4 = u0 + (k0+k3)*(dt/6) + (k1+k2)*(dt/3)
     future = update!(future, model, u3, dt / 6, k0, dt / 3, k1, -2dt / 3, k2, dt / 6, k3)
+    projection!(future, scratch, model)
+    
     return future
 end
 
@@ -68,19 +77,30 @@ function LSRK5(future, (; model), u0, t0, dt, (; scratch, k), butcher)
     a, b, c, d = butcher
     # we ignore the second value (scratch) returned by tendencies!
     k0, _ = tendencies!(k0, scratch, model, u0, t0)
+    projection!(k0, scratch, model)
+
     # u1 = u0 + a*k0
     u1 = update!(future, model, u0, a, k0)
     k1, _ = tendencies!(k1, scratch, model, u1, t0 + a)
+    projection!(k1, scratch, model)
+
     # u2 = u1 - a*k0 + b*k1 == u0 + b*k1
     u2 = update!(future, model, u1, -a, k0, b, k1)
     k2, _ = tendencies!(k2, scratch, model, u2, t0 + b)
+    projection!(k2, scratch, model)
+    
     # u3 = u2 - b*k1 + c*k2 == u0 + c*k2
     u3 = update!(future, model, u2, -b, k1, c, k2)
     k3, _ = tendencies!(k3, scratch, model, u3, t0 + c)
+    projection!(k3, scratch, model)
+    
     # u4 = u0 -c*k2 + d*k3 = u0 + d*k3
     u4 = update!(future, model, u3, -c, k2, d, k3)
     k4, _ = tendencies!(k4, scratch, model, u4, t0 + d)
+
     # u4 = u0 -d*k3 + k4 = u0 + k4
     future = update!(future, model, u4, -d, k3, dt, k4)
+    projection!(future, scratch, model)
+    
     return future
 end

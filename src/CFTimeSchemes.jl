@@ -34,6 +34,16 @@ This function is not implemented. It is meant to be implemented by the user for 
 function tendencies! end
 
 """
+    # Called only by explicit time schemes for now
+    state, scratch = projection!(state, scratch, model)
+
+Projects a state onto a certain space. It is called on each tendency in explicit schemes, except for the last step where it is called on the overall state, to ensure the absence of drift.
+
+This function is not implemented. It is meant to be implemented by the user for user-defined type `Model`.
+"""
+function projection! end
+
+"""
     k = model_dstate(model, state, time)
 Returns an object `k` in which we can store tendencies. Argument `state` is the model state.
 Its type may contain information needed to allocate `k`, e.g. arrays may be of eltype `ForwardDiff.Dual`.
